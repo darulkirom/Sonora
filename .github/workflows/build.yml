@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -34,6 +34,7 @@ jobs:
         run: |
           if [ ! -f gradlew ]; then
             mkdir /tmp/wrapper
+            touch /tmp/wrapper/settings.gradle
             (cd /tmp/wrapper && gradle wrapper --gradle-version 8.14.3)
             cp /tmp/wrapper/gradlew /tmp/wrapper/gradlew.bat .
             mkdir -p gradle/wrapper

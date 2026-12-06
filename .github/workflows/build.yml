@@ -1,0 +1,68 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Prepare AOSP testkey
+        run: bash scripts/ensure_testkey.sh
+
+      - name: Generate Gradle wrapper
+        run: |
+          if [ ! -f gradlew ]; then
+            mkdir /tmp/wrapper
+            (cd /tmp/wrapper && gradle wrapper --gradle-version 8.14.3)
+            cp /tmp/wrapper/gradlew /tmp/wrapper/gradlew.bat .
+            mkdir -p gradle/wrapper
+            cp /tmp/wrapper/gradle/wrapper/* gradle/wrapper/
+          fi
+
+      - name: Commit generated files (testkey, wrapper)
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add keystore gradlew gradlew.bat gradle/wrapper
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add AOSP testkey and Gradle wrapper [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+
+      - name: Build release APKs
+        run: gradle assembleRelease --stacktrace
+
+      - name: Upload Sonora app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonora-app
+          path: app/build/outputs/apk/release/*.apk
+
+      - name: Upload YouTube Music extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonora-extension-ytmusic
+          path: extensions/ytmusic/build/outputs/apk/release/*.apk

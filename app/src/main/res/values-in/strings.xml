@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sonora</string>
+    <string name="action_back">Kembali</string>
+
+    <string name="nav_home">Beranda</string>
+    <string name="nav_search">Cari</string>
+    <string name="nav_library">Pustaka</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <string name="home_empty_title">Belum ada extension</string>
+    <string name="home_empty_body">Sonora mengambil musik dari extension. Pasang APK extension YouTube Music, lalu kembali ke sini.</string>
+    <string name="home_empty_action">Kelola extension</string>
+    <string name="home_ready">%1$d extension siap. Beranda musik hadir di fase berikutnya.</string>
+    <string name="search_soon">Pencarian hadir di fase berikutnya.</string>
+    <string name="library_soon">Pustaka, playlist, dan unduhan hadir di fase berikutnya.</string>
+
+    <string name="settings_appearance">Tampilan</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_dynamic_color">Warna dinamis</string>
+    <string name="settings_dynamic_color_summary">Pakai warna dari wallpaper</string>
+    <string name="settings_amoled">Hitam AMOLED</string>
+    <string name="settings_amoled_summary">Latar hitam pekat di tema gelap</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="language_system">Sistem</string>
+    <string name="language_en">English</string>
+    <string name="language_id">Indonesia</string>
+    <string name="settings_extensions">Extension</string>
+    <string name="settings_extensions_summary">Kelola sumber musik dan akun</string>
+
+    <string name="ext_empty">Tidak ada extension. Pasang APK extension lalu buka halaman ini lagi.</string>
+    <string name="ext_errors">Gagal dimuat</string>
+    <string name="ext_not_found">Extension tidak ditemukan</string>
+    <string name="ext_account">Akun</string>
+    <string name="ext_login_webview">Login lewat WebView</string>
+    <string name="ext_login_hint">Setelah login, cookie terisi otomatis. Bisa diedit kapan saja dan tidak akan terhapus kecuali kamu hapus sendiri.</string>
+    <string name="ext_version">Versi %1$s · %2$s</string>
+    <string name="login_saved">Login tersimpan</string>
+</resources>

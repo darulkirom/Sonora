@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.sonora.music"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.sonora.music"

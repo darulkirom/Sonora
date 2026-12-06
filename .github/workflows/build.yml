@@ -12,6 +12,9 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  GRADLE_VERSION: 9.3.1
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,17 +28,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.14.3
+          gradle-version: ${{ env.GRADLE_VERSION }}
 
       - name: Prepare AOSP testkey
         run: bash scripts/ensure_testkey.sh
 
       - name: Generate Gradle wrapper
         run: |
-          if [ ! -f gradlew ]; then
-            mkdir /tmp/wrapper
+          if ! grep -q "gradle-${GRADLE_VERSION}-" gradle/wrapper/gradle-wrapper.properties 2>/dev/null; then
+            rm -rf /tmp/wrapper && mkdir /tmp/wrapper
             touch /tmp/wrapper/settings.gradle
-            (cd /tmp/wrapper && gradle wrapper --gradle-version 8.14.3)
+            (cd /tmp/wrapper && gradle wrapper --gradle-version "${GRADLE_VERSION}")
             cp /tmp/wrapper/gradlew /tmp/wrapper/gradlew.bat .
             mkdir -p gradle/wrapper
             cp /tmp/wrapper/gradle/wrapper/* gradle/wrapper/
@@ -48,7 +51,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add keystore gradlew gradlew.bat gradle/wrapper
           if ! git diff --cached --quiet; then
-            git commit -m "chore: add AOSP testkey and Gradle wrapper [skip ci]"
+            git commit -m "chore: update AOSP testkey and Gradle wrapper [skip ci]"
             git pull --rebase origin "${{ github.ref_name }}"
             git push origin "HEAD:${{ github.ref_name }}"
           fi

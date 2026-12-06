@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.sonora.ext.ytmusic"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.sonora.ext.ytmusic"

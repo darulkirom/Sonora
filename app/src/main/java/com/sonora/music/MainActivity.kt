@@ -11,6 +11,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sonora.music.ui.SonoraApp
+import com.sonora.music.ui.extensions.ExtensionsViewModel
 import com.sonora.music.ui.settings.SettingsViewModel
 import com.sonora.music.ui.theme.SonoraTheme
 import com.sonora.music.ui.theme.isDark
@@ -19,12 +20,13 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private val viewModel: SettingsViewModel by viewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels()
+    private val extensionsViewModel: ExtensionsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
             val dark = settings.isDark()
 
             DisposableEffect(dark) {
@@ -39,7 +41,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             SonoraTheme(settings) {
-                SonoraApp()
+                SonoraApp(settingsViewModel, extensionsViewModel)
             }
         }
     }

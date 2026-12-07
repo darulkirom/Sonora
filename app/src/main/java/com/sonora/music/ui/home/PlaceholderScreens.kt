@@ -1,41 +1,57 @@
 package com.sonora.music.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import com.sonora.music.R
+import com.sonora.music.ui.Screen
 import com.sonora.music.ui.components.SectionTitle
 import com.sonora.music.ui.components.ShapeTile
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Search tab: an expandable M3 SearchBar on top, mood tiles below (results arrive in phase 2). */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SearchScreen() {
     val scheme = MaterialTheme.colorScheme
+    var query by rememberSaveable { mutableStateOf("") }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
     val moods = listOf(
         R.string.mood_focus to MaterialShapes.Cookie9Sided.toShape(),
         R.string.mood_chill to MaterialShapes.Flower.toShape(),
@@ -50,58 +66,70 @@ fun SearchScreen() {
         Triple(scheme.tertiaryContainer, scheme.tertiary, scheme.onTertiaryContainer),
     )
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+    Box(
+        Modifier
+            .fillMaxSize()
+            .semantics { isTraversalGroup = true },
     ) {
-        item { Text(stringResource(R.string.search_title), style = MaterialTheme.typography.displayMedium) }
-        item {
-            Surface(
-                shape = CircleShape,
-                color = scheme.surfaceContainerHigh,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Search, contentDescription = null, tint = scheme.onSurfaceVariant)
-                    Spacer12()
-                    Text(
-                        text = stringResource(R.string.search_hint),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        item { SectionTitle(stringResource(R.string.search_moods)) }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                moods.chunked(2).forEachIndexed { rowIndex, row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEachIndexed { colIndex, (label, shape) ->
-                            val (container, accent, onContainer) = palette[(rowIndex + colIndex) % palette.size]
-                            ShapeTile(
-                                label = stringResource(label),
-                                shape = shape,
-                                container = container,
-                                accent = accent.copy(alpha = 0.35f),
-                                onContainer = onContainer,
-                                modifier = Modifier.weight(1f),
-                            )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = topInset + 96.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            item { Text(stringResource(R.string.search_title), style = MaterialTheme.typography.displayMedium) }
+            item { SectionTitle(stringResource(R.string.search_moods)) }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    moods.chunked(2).forEachIndexed { rowIndex, row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEachIndexed { colIndex, (label, shape) ->
+                                val (container, accent, onContainer) = palette[(rowIndex + colIndex) % palette.size]
+                                ShapeTile(
+                                    label = stringResource(label),
+                                    shape = shape,
+                                    container = container,
+                                    accent = accent.copy(alpha = 0.35f),
+                                    onContainer = onContainer,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
                     }
                 }
             }
         }
-        item {
+
+        SearchBar(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .semantics { traversalIndex = 0f },
+            inputField = {
+                SearchBarDefaults.InputField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onSearch = { expanded = false },
+                    expanded = expanded,
+                    onExpandedChange = { expanded = it },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = if (query.isNotEmpty()) {
+                        ({
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
+                            }
+                        })
+                    } else {
+                        null
+                    },
+                )
+            },
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+        ) {
             Text(
                 text = stringResource(R.string.search_soon),
-                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(24.dp),
+                style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurfaceVariant,
             )
         }
@@ -119,42 +147,43 @@ fun LibraryScreen() {
         Triple(R.string.lib_history, MaterialShapes.SoftBurst.toShape(), Triple(scheme.surfaceContainerHighest, scheme.outline, scheme.onSurface)),
     )
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        item { Text(stringResource(R.string.library_title), style = MaterialTheme.typography.displayMedium) }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                tiles.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { (label, shape, colors) ->
-                            ShapeTile(
-                                label = stringResource(label),
-                                shape = shape,
-                                container = colors.first,
-                                accent = colors.second.copy(alpha = 0.35f),
-                                onContainer = colors.third,
-                                modifier = Modifier.weight(1f),
-                                height = 168.dp,
-                            )
+    Screen(
+        title = stringResource(R.string.library_title),
+        subtitle = stringResource(R.string.library_subtitle),
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    tiles.chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { (label, shape, colors) ->
+                                ShapeTile(
+                                    label = stringResource(label),
+                                    shape = shape,
+                                    container = colors.first,
+                                    accent = colors.second.copy(alpha = 0.35f),
+                                    onContainer = colors.third,
+                                    modifier = Modifier.weight(1f),
+                                    height = 168.dp,
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-        item {
-            Text(
-                text = stringResource(R.string.library_soon),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
-            )
+            item {
+                Text(
+                    text = stringResource(R.string.library_soon),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
         }
     }
-}
-
-@Composable
-private fun Spacer12() {
-    androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp).size(0.dp))
 }

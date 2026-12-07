@@ -2,6 +2,12 @@ package com.sonora.music.ui
 
 import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -9,10 +15,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +66,7 @@ private enum class TopLevel(
     SettingsTab(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SonoraApp() {
     val navController = rememberNavController()
@@ -69,9 +77,9 @@ fun SonoraApp() {
     Scaffold(
         bottomBar = {
             if (showBar) {
-                NavigationBar {
+                ShortNavigationBar {
                     TopLevel.entries.forEach { item ->
-                        NavigationBarItem(
+                        ShortNavigationBarItem(
                             selected = currentRoute == item.route,
                             onClick = {
                                 navController.navigate(item.route) {
@@ -94,6 +102,22 @@ fun SonoraApp() {
             modifier = Modifier
                 .padding(padding)
                 .consumeWindowInsets(padding),
+            enterTransition = {
+                fadeIn(tween(240, delayMillis = 60)) +
+                    scaleIn(
+                        initialScale = 0.93f,
+                        animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                    )
+            },
+            exitTransition = { fadeOut(tween(90)) },
+            popEnterTransition = {
+                fadeIn(tween(240, delayMillis = 60)) +
+                    scaleIn(
+                        initialScale = 0.93f,
+                        animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                    )
+            },
+            popExitTransition = { fadeOut(tween(90)) },
         ) {
             composable(Routes.HOME) {
                 HomeScreen(onManageExtensions = { navController.navigate(Routes.EXTENSIONS) })

@@ -8,13 +8,43 @@
     <string name="nav_library">Pustaka</string>
     <string name="nav_settings">Pengaturan</string>
 
-    <string name="home_empty_title">Belum ada extension</string>
-    <string name="home_empty_body">Sonora mengambil musik dari extension. Pasang APK extension YouTube Music, lalu kembali ke sini.</string>
+    <string name="greet_morning">Selamat pagi</string>
+    <string name="greet_afternoon">Selamat siang</string>
+    <string name="greet_evening">Selamat sore</string>
+    <string name="greet_night">Selamat malam</string>
+    <string name="home_prompt">Mau dengar apa hari ini?</string>
+    <string name="home_hero_title_empty">Pasang sumber musik pertamamu</string>
+    <string name="home_hero_body_empty">Pasang extension YouTube Music dan musikmu muncul di sini.</string>
+    <string name="home_hero_title_ready">Semua sudah tersambung</string>
+    <string name="home_hero_body_ready">%1$d sumber siap. Feed musik hadir di fase berikutnya.</string>
     <string name="home_empty_action">Kelola extension</string>
-    <string name="home_ready">%1$d extension siap. Beranda musik hadir di fase berikutnya.</string>
-    <string name="search_soon">Pencarian hadir di fase berikutnya.</string>
-    <string name="library_soon">Pustaka, playlist, dan unduhan hadir di fase berikutnya.</string>
+    <string name="home_sources">Sumber musik</string>
+    <string name="home_sources_empty">Belum ada sumber</string>
+    <string name="home_soon">Segera hadir</string>
+    <string name="soon_quick">Pilihan cepat</string>
+    <string name="soon_daily">Mix harian</string>
+    <string name="soon_new">Rilis baru</string>
+    <string name="soon_chill">Santai</string>
 
+    <string name="search_title">Temukan suaramu</string>
+    <string name="search_hint">Lagu, artis, album</string>
+    <string name="search_moods">Jelajahi lewat mood</string>
+    <string name="search_soon">Pencarian aktif setelah feed YouTube Music siap.</string>
+    <string name="mood_focus">Fokus</string>
+    <string name="mood_chill">Santai</string>
+    <string name="mood_energy">Semangat</string>
+    <string name="mood_melancholy">Melow</string>
+    <string name="mood_night">Larut malam</string>
+    <string name="mood_road">Roadtrip</string>
+
+    <string name="library_title">Pustakamu</string>
+    <string name="library_soon">Favorit, playlist, dan unduhan menyusul di fase berikutnya.</string>
+    <string name="lib_liked">Disukai</string>
+    <string name="lib_playlists">Playlist</string>
+    <string name="lib_downloads">Unduhan</string>
+    <string name="lib_history">Riwayat</string>
+
+    <string name="settings_subtitle">Tampilan, bahasa, dan sumber</string>
     <string name="settings_appearance">Tampilan</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_system">Sistem</string>
@@ -31,12 +61,18 @@
     <string name="settings_extensions">Extension</string>
     <string name="settings_extensions_summary">Kelola sumber musik dan akun</string>
 
+    <string name="ext_subtitle">Sumber musik plug-in</string>
     <string name="ext_empty">Tidak ada extension. Pasang APK extension lalu buka halaman ini lagi.</string>
     <string name="ext_errors">Gagal dimuat</string>
     <string name="ext_not_found">Extension tidak ditemukan</string>
     <string name="ext_account">Akun</string>
+    <string name="ext_logged_in">Sudah login, cookie tersimpan</string>
+    <string name="ext_logged_out">Belum login</string>
     <string name="ext_login_webview">Login lewat WebView</string>
     <string name="ext_login_hint">Setelah login, cookie terisi otomatis. Bisa diedit kapan saja dan tidak akan terhapus kecuali kamu hapus sendiri.</string>
     <string name="ext_version">Versi %1$s · %2$s</string>
     <string name="login_saved">Login tersimpan</string>
+    <string name="login_save_now">Sudah login? Simpan cookie</string>
+    <string name="login_cookie_incomplete">Login dulu, cookie belum lengkap</string>
+    <string name="login_bar_hint">Cookie tersimpan otomatis begitu kamu sampai di YouTube Music.</string>
 </resources>

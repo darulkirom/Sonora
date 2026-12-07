@@ -1,5 +1,6 @@
 package com.sonora.music.ui.extensions
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,19 +8,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,8 +48,10 @@ import com.sonora.extension.api.Setting
 import com.sonora.extension.api.SettingsStore
 import com.sonora.music.R
 import com.sonora.music.ui.Screen
+import com.sonora.music.ui.components.ShapeAvatar
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExtensionDetailScreen(
     onBack: () -> Unit,
@@ -49,6 +60,7 @@ fun ExtensionDetailScreen(
 ) {
     val loaded by viewModel.extension.collectAsStateWithLifecycle()
     val current = loaded
+    val scheme = MaterialTheme.colorScheme
 
     Screen(
         title = current?.extension?.metadata?.name ?: stringResource(R.string.ext_not_found),
@@ -61,38 +73,94 @@ fun ExtensionDetailScreen(
             return@Screen
         }
 
+        val meta = current.extension.metadata
         Column(
             modifier = Modifier
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(
-                text = stringResource(R.string.ext_version, current.versionName, current.packageName),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(current.extension.metadata.description, style = MaterialTheme.typography.bodyMedium)
-
-            if (current.extension.webLogin != null) {
-                Text(
-                    text = stringResource(R.string.ext_account),
-                    style = MaterialTheme.typography.titleMedium,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                ShapeAvatar(
+                    text = meta.name,
+                    shape = MaterialShapes.Cookie9Sided.toShape(),
+                    container = scheme.primaryContainer,
+                    content = scheme.onPrimaryContainer,
+                    size = 88.dp,
                 )
-                Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.ext_login_webview))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(meta.name, style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        text = stringResource(R.string.ext_version, current.versionName, current.packageName),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
                 }
-                Text(
-                    text = stringResource(R.string.ext_login_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            }
+            Text(
+                text = meta.description,
+                style = MaterialTheme.typography.bodyLarge,
+                color = scheme.onSurfaceVariant,
+            )
+
+            current.extension.webLogin?.let { login ->
+                AccountCard(store = current.store, cookieKey = login.targetSettingKey, onLogin = onLogin)
             }
 
             current.extension.settings.forEach { setting ->
                 SettingItem(setting, current.store)
             }
+        }
+    }
+}
+
+@Composable
+private fun AccountCard(store: SettingsStore, cookieKey: String, onLogin: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val cookie by store.observeString(cookieKey).collectAsStateWithLifecycle(initialValue = null)
+    val loggedIn = !cookie.isNullOrBlank()
+
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = if (loggedIn) scheme.tertiaryContainer else scheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(12.dp)
+                        .clip(CircleShape)
+                        .background(if (loggedIn) scheme.tertiary else scheme.outline),
+                )
+                Text(
+                    text = stringResource(if (loggedIn) R.string.ext_logged_in else R.string.ext_logged_out),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            Button(
+                onClick = onLogin,
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+            ) {
+                Text(stringResource(R.string.ext_login_webview))
+            }
+            Text(
+                text = stringResource(R.string.ext_login_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -133,6 +201,7 @@ private fun TextSetting(setting: Setting.Text, store: SettingsStore) {
         singleLine = !setting.multiline,
         minLines = if (setting.multiline) 3 else 1,
         maxLines = if (setting.multiline) 8 else 1,
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     )
 }

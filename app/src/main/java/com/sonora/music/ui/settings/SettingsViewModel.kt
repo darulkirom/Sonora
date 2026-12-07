@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sonora.music.data.AppSettings
 import com.sonora.music.data.AppSettingsRepository
+import com.sonora.music.data.ProgressStyle
 import com.sonora.music.data.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,5 +31,9 @@ class SettingsViewModel @Inject constructor(
 
     fun setAmoled(enabled: Boolean) {
         viewModelScope.launch { repository.setAmoled(enabled) }
+    }
+
+    fun setProgressStyle(style: ProgressStyle) {
+        viewModelScope.launch { repository.setProgressStyle(style) }
     }
 }

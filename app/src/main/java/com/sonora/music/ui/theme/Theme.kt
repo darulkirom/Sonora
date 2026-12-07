@@ -12,11 +12,17 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.sonora.music.data.AppSettings
+import com.sonora.music.data.ProgressStyle
 import com.sonora.music.data.ThemeMode
+
+/** Progress style chosen in Settings; read by every progress indicator in the app. */
+val LocalProgressStyle = compositionLocalOf { ProgressStyle.WAVY }
 
 @Composable
 fun AppSettings.isDark(): Boolean = when (themeMode) {
@@ -72,13 +78,15 @@ fun SonoraTheme(settings: AppSettings, content: @Composable () -> Unit) {
     }
     val scheme = if (dark && settings.amoled) base.toAmoled() else base
 
-    MaterialExpressiveTheme(
-        colorScheme = scheme,
-        motionScheme = MotionScheme.expressive(),
-        shapes = SonoraShapes,
-        typography = SonoraTypography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalProgressStyle provides settings.progressStyle) {
+        MaterialExpressiveTheme(
+            colorScheme = scheme,
+            motionScheme = MotionScheme.expressive(),
+            shapes = SonoraShapes,
+            typography = SonoraTypography,
+            content = content,
+        )
+    }
 }
 
 private fun ColorScheme.toAmoled(): ColorScheme = copy(

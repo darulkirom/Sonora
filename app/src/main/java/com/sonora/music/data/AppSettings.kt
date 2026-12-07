@@ -12,10 +12,14 @@ import javax.inject.Singleton
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Look of loading and playback progress indicators (M3 Expressive wavy vs classic flat). */
+enum class ProgressStyle { WAVY, FLAT }
+
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
     val amoled: Boolean = false,
+    val progressStyle: ProgressStyle = ProgressStyle.WAVY,
 )
 
 @Singleton
@@ -26,6 +30,7 @@ class AppSettingsRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("app.theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("app.dynamic_color")
         val AMOLED = booleanPreferencesKey("app.amoled")
+        val PROGRESS_STYLE = stringPreferencesKey("app.progress_style")
     }
 
     val settings: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -35,6 +40,9 @@ class AppSettingsRepository @Inject constructor(
                 ?: ThemeMode.SYSTEM,
             dynamicColor = prefs[DYNAMIC_COLOR] ?: true,
             amoled = prefs[AMOLED] ?: false,
+            progressStyle = prefs[PROGRESS_STYLE]
+                ?.let { name -> runCatching { ProgressStyle.valueOf(name) }.getOrNull() }
+                ?: ProgressStyle.WAVY,
         )
     }
 
@@ -48,5 +56,9 @@ class AppSettingsRepository @Inject constructor(
 
     suspend fun setAmoled(enabled: Boolean) {
         dataStore.edit { it[AMOLED] = enabled }
+    }
+
+    suspend fun setProgressStyle(style: ProgressStyle) {
+        dataStore.edit { it[PROGRESS_STYLE] = style.name }
     }
 }

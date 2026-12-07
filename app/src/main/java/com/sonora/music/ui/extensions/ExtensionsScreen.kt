@@ -17,36 +17,32 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sonora.music.R
 import com.sonora.music.data.LoadedExtension
-import com.sonora.music.ui.LargeScreen
+import com.sonora.music.ui.Screen
 import com.sonora.music.ui.components.RotatingShape
 import com.sonora.music.ui.components.ShapeAvatar
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExtensionsScreen(
+    extensions: List<LoadedExtension>,
+    errors: List<String>,
+    onRefresh: () -> Unit,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
-    viewModel: ExtensionsViewModel = hiltViewModel(),
 ) {
-    val extensions by viewModel.extensions.collectAsStateWithLifecycle()
-    val errors by viewModel.errors.collectAsStateWithLifecycle()
-
     // Re-scan when coming back from installing an extension APK.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onRefresh() }
 
-    LargeScreen(
+    Screen(
         title = stringResource(R.string.settings_extensions),
         subtitle = stringResource(R.string.ext_subtitle),
         onBack = onBack,

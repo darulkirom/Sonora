@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -42,38 +40,38 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sonora.extension.api.Setting
 import com.sonora.extension.api.SettingsStore
 import com.sonora.music.R
+import com.sonora.music.data.LoadedExtension
 import com.sonora.music.ui.Screen
+import com.sonora.music.ui.components.CtaSize
 import com.sonora.music.ui.components.ShapeAvatar
+import com.sonora.music.ui.components.SonoraButton
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExtensionDetailScreen(
+    extension: LoadedExtension?,
     onBack: () -> Unit,
     onLogin: () -> Unit,
-    viewModel: ExtensionDetailViewModel = hiltViewModel(),
 ) {
-    val loaded by viewModel.extension.collectAsStateWithLifecycle()
-    val current = loaded
     val scheme = MaterialTheme.colorScheme
 
     Screen(
-        title = current?.extension?.metadata?.name ?: stringResource(R.string.ext_not_found),
+        title = extension?.extension?.metadata?.name ?: stringResource(R.string.ext_not_found),
         onBack = onBack,
     ) { padding ->
-        if (current == null) {
+        if (extension == null) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.ext_not_found))
             }
             return@Screen
         }
 
-        val meta = current.extension.metadata
+        val meta = extension.extension.metadata
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -95,7 +93,7 @@ fun ExtensionDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(meta.name, style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        text = stringResource(R.string.ext_version, current.versionName, current.packageName),
+                        text = stringResource(R.string.ext_version, extension.versionName, extension.packageName),
                         style = MaterialTheme.typography.labelMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -107,17 +105,18 @@ fun ExtensionDetailScreen(
                 color = scheme.onSurfaceVariant,
             )
 
-            current.extension.webLogin?.let { login ->
-                AccountCard(store = current.store, cookieKey = login.targetSettingKey, onLogin = onLogin)
+            extension.extension.webLogin?.let { login ->
+                AccountCard(store = extension.store, cookieKey = login.targetSettingKey, onLogin = onLogin)
             }
 
-            current.extension.settings.forEach { setting ->
-                SettingItem(setting, current.store)
+            extension.extension.settings.forEach { setting ->
+                SettingItem(setting, extension.store)
             }
         }
     }
 }
 
+/** The login button adapts: Large while signed out (the screen's main action), Small tonal once signed in. */
 @Composable
 private fun AccountCard(store: SettingsStore, cookieKey: String, onLogin: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
@@ -147,14 +146,20 @@ private fun AccountCard(store: SettingsStore, cookieKey: String, onLogin: () -> 
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            Button(
-                onClick = onLogin,
-                shape = CircleShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-            ) {
-                Text(stringResource(R.string.ext_login_webview))
+            if (loggedIn) {
+                SonoraButton(
+                    text = stringResource(R.string.ext_relogin),
+                    onClick = onLogin,
+                    size = CtaSize.Small,
+                    tonal = true,
+                )
+            } else {
+                SonoraButton(
+                    text = stringResource(R.string.ext_login_webview),
+                    onClick = onLogin,
+                    size = CtaSize.Large,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Text(
                 text = stringResource(R.string.ext_login_hint),

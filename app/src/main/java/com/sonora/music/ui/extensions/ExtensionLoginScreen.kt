@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,10 +30,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sonora.music.R
+import com.sonora.music.data.LoadedExtension
 import com.sonora.music.ui.Screen
+import com.sonora.music.ui.components.CtaSize
+import com.sonora.music.ui.components.SonoraButton
+import com.sonora.music.ui.components.SonoraCircularProgress
 import kotlinx.coroutines.launch
 
 /**
@@ -46,19 +44,16 @@ import kotlinx.coroutines.launch
  * setting (shown as an editable text field on the extension screen) and we navigate back.
  * A manual "save cookie now" button covers pages that never hit the stop URL.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun ExtensionLoginScreen(
+    extension: LoadedExtension?,
     onBack: () -> Unit,
     onDone: () -> Unit,
-    viewModel: ExtensionDetailViewModel = hiltViewModel(),
 ) {
-    val loaded by viewModel.extension.collectAsStateWithLifecycle()
-    val current = loaded
-    val login = current?.extension?.webLogin
+    val login = extension?.extension?.webLogin
 
-    if (current == null || login == null) {
+    if (extension == null || login == null) {
         Screen(title = stringResource(R.string.ext_account), onBack = onBack) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.ext_not_found))
@@ -80,7 +75,7 @@ fun ExtensionLoginScreen(
         if (login.requiredCookies.all { it in names }) {
             finished = true
             scope.launch {
-                current.store.putString(login.targetSettingKey, cookie)
+                extension.store.putString(login.targetSettingKey, cookie)
                 Toast.makeText(context, R.string.login_saved, Toast.LENGTH_SHORT).show()
                 onDone()
             }
@@ -105,15 +100,12 @@ fun ExtensionLoginScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Button(
+                    SonoraButton(
+                        text = stringResource(R.string.login_save_now),
                         onClick = { trySave(manual = true) },
-                        shape = CircleShape,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                    ) {
-                        Text(stringResource(R.string.login_save_now))
-                    }
+                        size = CtaSize.Medium,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         },
@@ -157,7 +149,8 @@ fun ExtensionLoginScreen(
                         .align(Alignment.TopCenter)
                         .padding(top = 16.dp),
                 ) {
-                    LoadingIndicator(Modifier.padding(8.dp).size(40.dp))
+                    // Follows the progress style picked in Settings (wavy or flat).
+                    SonoraCircularProgress(Modifier.padding(10.dp).size(40.dp))
                 }
             }
         }

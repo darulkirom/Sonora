@@ -8,11 +8,13 @@
     <string name="nav_library">Pustaka</string>
     <string name="nav_settings">Pengaturan</string>
 
+    <string name="fab_shuffle">Putar acak</string>
+    <string name="fab_shuffle_soon">Putar acak aktif bersama pemutar.</string>
+
     <string name="greet_morning">Selamat pagi</string>
     <string name="greet_afternoon">Selamat siang</string>
     <string name="greet_evening">Selamat sore</string>
     <string name="greet_night">Selamat malam</string>
-    <string name="home_prompt">Mau dengar apa hari ini?</string>
     <string name="home_hero_title_empty">Pasang sumber musik pertamamu</string>
     <string name="home_hero_body_empty">Pasang extension YouTube Music dan musikmu muncul di sini.</string>
     <string name="home_hero_title_ready">Semua sudah tersambung</string>
@@ -25,9 +27,12 @@
     <string name="soon_daily">Mix harian</string>
     <string name="soon_new">Rilis baru</string>
     <string name="soon_chill">Santai</string>
+    <string name="soon_discover">Temukan</string>
+    <string name="soon_artists">Artis untukmu</string>
 
     <string name="search_title">Temukan suaramu</string>
     <string name="search_hint">Lagu, artis, album</string>
+    <string name="search_clear">Hapus</string>
     <string name="search_moods">Jelajahi lewat mood</string>
     <string name="search_soon">Pencarian aktif setelah feed YouTube Music siap.</string>
     <string name="mood_focus">Fokus</string>
@@ -37,7 +42,8 @@
     <string name="mood_night">Larut malam</string>
     <string name="mood_road">Roadtrip</string>
 
-    <string name="library_title">Pustakamu</string>
+    <string name="library_title">Pustaka</string>
+    <string name="library_subtitle">Koleksimu</string>
     <string name="library_soon">Favorit, playlist, dan unduhan menyusul di fase berikutnya.</string>
     <string name="lib_liked">Disukai</string>
     <string name="lib_playlists">Playlist</string>
@@ -46,7 +52,6 @@
 
     <string name="settings_subtitle">Tampilan, bahasa, dan sumber</string>
     <string name="settings_appearance">Tampilan</string>
-    <string name="settings_theme">Tema</string>
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>
@@ -54,6 +59,10 @@
     <string name="settings_dynamic_color_summary">Pakai warna dari wallpaper</string>
     <string name="settings_amoled">Hitam AMOLED</string>
     <string name="settings_amoled_summary">Latar hitam pekat di tema gelap</string>
+    <string name="settings_progress">Gaya indikator progres</string>
+    <string name="settings_progress_hint">Dipakai untuk loading dan progres lagu. Ketuk satu gaya untuk melihat pratinjau langsungnya.</string>
+    <string name="progress_wavy">Bergelombang</string>
+    <string name="progress_flat">Datar</string>
     <string name="settings_language">Bahasa</string>
     <string name="language_system">Sistem</string>
     <string name="language_en">English</string>
@@ -69,6 +78,7 @@
     <string name="ext_logged_in">Sudah login, cookie tersimpan</string>
     <string name="ext_logged_out">Belum login</string>
     <string name="ext_login_webview">Login lewat WebView</string>
+    <string name="ext_relogin">Login ulang</string>
     <string name="ext_login_hint">Setelah login, cookie terisi otomatis. Bisa diedit kapan saja dan tidak akan terhapus kecuali kamu hapus sendiri.</string>
     <string name="ext_version">Versi %1$s · %2$s</string>
     <string name="login_saved">Login tersimpan</string>

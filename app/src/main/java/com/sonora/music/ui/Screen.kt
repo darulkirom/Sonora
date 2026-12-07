@@ -38,7 +38,12 @@ fun Screen(
         topBar = {
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                subtitle = subtitle?.let { text -> { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+                // The subtitle slot is non-null in the API, so an absent subtitle is an empty slot.
+                subtitle = {
+                    if (subtitle != null) {
+                        Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
                 titleHorizontalAlignment = Alignment.CenterHorizontally,
                 navigationIcon = {
                     if (onBack != null) {

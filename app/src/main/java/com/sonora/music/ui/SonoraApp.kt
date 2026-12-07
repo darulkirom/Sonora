@@ -130,7 +130,7 @@ fun SonoraApp(
                         overflowIndicator = { menuState ->
                             IconButton(
                                 onClick = {
-                                    if (menuState.isExpanded) menuState.dismiss() else menuState.show()
+                                    if (menuState.isShowing) menuState.dismiss() else menuState.show()
                                 },
                             ) {
                                 Icon(Icons.Filled.MoreVert, contentDescription = null)

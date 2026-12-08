@@ -1,12 +1,8 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
 }
 
-// CI passes -PbuildNumber=<run number>; the app compares it with the GitHub release tag.
-val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 1
+val appVersionCode = providers.gradleProperty("appVersionCode").orNull?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.sonora.ext.ytmusic"
@@ -16,8 +12,8 @@ android {
         applicationId = "com.sonora.ext.ytmusic"
         minSdk = 31
         targetSdk = 36
-        versionCode = buildNumber
-        versionName = "0.2.$buildNumber"
+        versionCode = appVersionCode
+        versionName = "0.1.$appVersionCode"
     }
 
     signingConfigs {
@@ -35,7 +31,7 @@ android {
             signingConfig = signingConfigs.getByName("aosp")
         }
         release {
-            isMinifyEnabled = false
+            // Not minified: the host loads YoutubeMusicExtension by its class name.
             signingConfig = signingConfigs.getByName("aosp")
         }
     }
@@ -48,12 +44,6 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

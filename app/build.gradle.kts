@@ -1,16 +1,14 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
 
-// CI passes -PbuildNumber=<run number>; the in-app updater compares it with the GitHub release tag.
-val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 1
+// CI passes -PappVersionCode=<run number>; versionName follows it so the in-app updater can
+// compare the installed build with the latest GitHub release tag (v0.1.<run number>).
+val appVersionCode = providers.gradleProperty("appVersionCode").orNull?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.sonora.music"
@@ -20,8 +18,8 @@ android {
         applicationId = "com.sonora.music"
         minSdk = 31
         targetSdk = 36
-        versionCode = buildNumber
-        versionName = "0.2.$buildNumber"
+        versionCode = appVersionCode
+        versionName = "0.1.$appVersionCode"
     }
 
     // AOSP public testkey, generated into keystore/ by scripts/ensure_testkey.sh and committed.
@@ -40,7 +38,11 @@ android {
             signingConfig = signingConfigs.getByName("aosp")
         }
         release {
-            isMinifyEnabled = false
+            // R8: code shrinking + optimized resource shrinking + default Android keep rules.
+            // App-specific rules live in src/main/keepRules/sonora.keep.
+            optimization {
+                enable = true
+            }
             signingConfig = signingConfigs.getByName("aosp")
         }
     }
@@ -63,12 +65,6 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

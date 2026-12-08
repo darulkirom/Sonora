@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 env:
-  GRADLE_VERSION: 9.3.1
+  GRADLE_VERSION: 9.5.0
 
 jobs:
   build:
@@ -56,12 +56,10 @@ jobs:
             git push origin "HEAD:${{ github.ref_name }}"
           fi
 
-      # versionCode = run number, so every build is newer than the one before and the
-      # in-app updater can compare it with the release tag (build-<run number>).
       - name: Build release APKs
         run: |
           set -o pipefail
-          gradle assembleRelease -PbuildNumber=${{ github.run_number }} --stacktrace 2>&1 | tee build.log
+          gradle assembleRelease -PappVersionCode=${{ github.run_number }} --stacktrace 2>&1 | tee build.log
 
       - name: Show compile errors
         if: failure()
@@ -80,18 +78,48 @@ jobs:
           name: Sonora-extension-ytmusic
           path: extensions/ytmusic/build/outputs/apk/release/*.apk
 
-      # The in-app updater reads this release. Asset names are part of the contract:
-      # Sonora-app.apk and Sonora-extension-<id>.apk (package com.sonora.ext.<id>).
-      - name: Publish release for in-app updates
+      - name: Upload R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonora-r8-mapping
+          path: app/build/outputs/mapping/release/
+          if-no-files-found: ignore
+
+      # Every push to main becomes a GitHub release; the in-app updater reads the latest one.
+      - name: Publish GitHub release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p release
-          cp app/build/outputs/apk/release/*.apk release/Sonora-app.apk
-          cp extensions/ytmusic/build/outputs/apk/release/*.apk release/Sonora-extension-ytmusic.apk
-          gh release create "build-${{ github.run_number }}" release/Sonora-app.apk release/Sonora-extension-ytmusic.apk \
-            --target "${{ github.sha }}" \
-            --title "Sonora build ${{ github.run_number }}" \
-            --generate-notes \
-            --latest
+          TAG="v0.1.${{ github.run_number }}"
+          APP_APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          EXT_APK=$(find extensions/ytmusic/build/outputs/apk/release -name '*.apk' | head -1)
+          cp "$APP_APK" "Sonora-$TAG.apk"
+          cp "$EXT_APK" "Sonora-ytmusic-$TAG.apk"
+          git log -1 --pretty=%B > release-notes.txt
+          gh release create "$TAG" "Sonora-$TAG.apk" "Sonora-ytmusic-$TAG.apk" --title "Sonora $TAG" --notes-file release-notes.txt --target "$GITHUB_SHA"
+
+      # R8 Configuration Analyzer (AGP 9.3+): reports how much of the code the keep rules block.
+      - name: R8 configuration analysis
+        continue-on-error: true
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install "protobuf>=6.33.4"
+          mkdir -p r8tools tmp/keepradius
+          for f in analyze.py convert_pb_to_json.py keep_radius_pb2.py; do
+            curl -fsSL "https://raw.githubusercontent.com/android/skills/main/performance/r8-analyzer/scripts/$f" -o "r8tools/$f"
+          done
+          gradle :app:analyzeReleaseR8Config -PappVersionCode=${{ github.run_number }}
+          python3 r8tools/convert_pb_to_json.py app/build/reports/r8 tmp/keepradius/keepruleradius.json
+          python3 r8tools/analyze.py tmp/keepradius/keepruleradius.json
+          echo "=== R8 ANALYSIS RESULT ==="
+          head -c 14000 tmp/keepradius/analysis_result.txt
+
+      - name: Upload R8 analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonora-r8-analysis
+          path: tmp/keepradius/
+          if-no-files-found: ignore

@@ -1,8 +1,8 @@
 [versions]
-agp = "9.1.1"
-kotlin = "2.2.20"
-ksp = "2.2.20-2.0.3"
-hilt = "2.57.1"
+agp = "9.3.3"
+kotlin = "2.3.20"
+ksp = "2.3.6"
+hilt = "2.59.2"
 composeBom = "2025.10.01"
 material3 = "1.5.0-beta02"
 nav3 = "1.2.2"
@@ -40,7 +40,7 @@ okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhtt
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+# No kotlin-android plugin: AGP 9 compiles Kotlin itself (built-in Kotlin).
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

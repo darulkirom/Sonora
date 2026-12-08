@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_for_you">Untuk Anda</string>
+    <string name="home_error_title">Musik belum bisa dimuat</string>
+    <string name="home_error_body">%1$s</string>
+    <string name="home_error_empty">Sumber mengembalikan beranda kosong. Coba lagi, atau masuk di Extension untuk rekomendasi pribadi.</string>
+    <string name="home_error_outdated">Extension lebih lama dari aplikasi. Perbarui lewat Pengaturan → Pembaruan.</string>
+    <string name="home_retry">Coba lagi</string>
+
+    <string name="update_title">Pembaruan</string>
+    <string name="update_current">Versi terpasang: %1$s</string>
+    <string name="update_check">Periksa pembaruan</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_uptodate">Sonora sudah versi terbaru (%1$s)</string>
+    <string name="update_available">Pembaruan tersedia: build %1$d</string>
+    <string name="update_install">Perbarui sekarang</string>
+    <string name="update_downloading">Mengunduh %1$s…</string>
+    <string name="update_installing">Memasang %1$d dari %2$d. Ikuti konfirmasi dari Android.</string>
+    <string name="update_failed_network">Tidak bisa terhubung ke server pembaruan: %1$s</string>
+    <string name="update_failed_permission">Izinkan Sonora memasang aplikasi di layar yang baru terbuka, lalu tekan Perbarui sekarang.</string>
+    <string name="update_failed_install">Pemasangan tidak selesai: %1$s</string>
+</resources>

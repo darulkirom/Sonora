@@ -56,10 +56,12 @@ jobs:
             git push origin "HEAD:${{ github.ref_name }}"
           fi
 
+      # versionCode = run number, so every build is newer than the one before and the
+      # in-app updater can compare it with the release tag (build-<run number>).
       - name: Build release APKs
         run: |
           set -o pipefail
-          gradle assembleRelease --stacktrace 2>&1 | tee build.log
+          gradle assembleRelease -PbuildNumber=${{ github.run_number }} --stacktrace 2>&1 | tee build.log
 
       - name: Show compile errors
         if: failure()
@@ -77,3 +79,19 @@ jobs:
         with:
           name: Sonora-extension-ytmusic
           path: extensions/ytmusic/build/outputs/apk/release/*.apk
+
+      # The in-app updater reads this release. Asset names are part of the contract:
+      # Sonora-app.apk and Sonora-extension-<id>.apk (package com.sonora.ext.<id>).
+      - name: Publish release for in-app updates
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/release/*.apk release/Sonora-app.apk
+          cp extensions/ytmusic/build/outputs/apk/release/*.apk release/Sonora-extension-ytmusic.apk
+          gh release create "build-${{ github.run_number }}" release/Sonora-app.apk release/Sonora-extension-ytmusic.apk \
+            --target "${{ github.sha }}" \
+            --title "Sonora build ${{ github.run_number }}" \
+            --generate-notes \
+            --latest

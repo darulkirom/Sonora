@@ -2,16 +2,18 @@ package com.sonora.ext.ytmusic
 
 import com.sonora.extension.api.ExtensionEnvironment
 import com.sonora.extension.api.ExtensionMetadata
+import com.sonora.extension.api.FeedSection
 import com.sonora.extension.api.MusicExtension
 import com.sonora.extension.api.Setting
 import com.sonora.extension.api.WebLogin
+import kotlinx.coroutines.runBlocking
 
 class YoutubeMusicExtension : MusicExtension {
 
     override val metadata = ExtensionMetadata(
         id = "youtube-music",
         name = "YouTube Music",
-        version = "0.1.0",
+        version = "0.2.0",
         description = "Browse and play music from YouTube Music. Sign in with the WebView or paste your cookie manually.",
         author = "Sonora",
     )
@@ -35,11 +37,16 @@ class YoutubeMusicExtension : MusicExtension {
         userAgent = USER_AGENT,
     )
 
-    @Suppress("unused")
     private var environment: ExtensionEnvironment? = null
 
     override fun attach(env: ExtensionEnvironment) {
         environment = env
+    }
+
+    override fun getHome(): List<FeedSection> {
+        val env = environment ?: error("Extension is not attached")
+        val cookie = runBlocking { env.settings.getString(COOKIE_KEY) }
+        return InnerTube(env.httpClient, cookie).home()
     }
 
     companion object {

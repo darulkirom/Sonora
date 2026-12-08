@@ -1,5 +1,7 @@
 package com.sonora.music.ui.settings
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -45,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sonora.music.R
 import com.sonora.music.data.ProgressStyle
 import com.sonora.music.data.ThemeMode
@@ -53,6 +56,8 @@ import com.sonora.music.ui.components.ChoiceChips
 import com.sonora.music.ui.components.ShapeAvatar
 import com.sonora.music.ui.components.StyledCircularProgress
 import com.sonora.music.ui.components.StyledLinearProgress
+import com.sonora.music.ui.update.UpdateCard
+import com.sonora.music.ui.update.UpdateViewModel
 
 @Composable
 fun SettingsScreen(
@@ -61,6 +66,11 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var language by remember { mutableStateOf(currentLanguage()) }
+
+    // Same activity-scoped instance the Home banner uses.
+    val activity = LocalActivity.current as ComponentActivity
+    val updateViewModel = viewModel<UpdateViewModel>(viewModelStoreOwner = activity)
+    val update by updateViewModel.state.collectAsStateWithLifecycle()
 
     Screen(
         title = stringResource(R.string.nav_settings),
@@ -138,6 +148,13 @@ fun SettingsScreen(
             }
 
             ExtensionsEntry(onOpenExtensions)
+
+            UpdateCard(
+                state = update,
+                currentVersion = updateViewModel.currentVersion,
+                onCheck = { updateViewModel.checkForUpdate() },
+                onInstall = updateViewModel::startUpdate,
+            )
         }
     }
 }

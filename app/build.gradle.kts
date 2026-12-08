@@ -9,6 +9,9 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// CI passes -PbuildNumber=<run number>; the in-app updater compares it with the GitHub release tag.
+val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.sonora.music"
     compileSdk = 37
@@ -17,8 +20,8 @@ android {
         applicationId = "com.sonora.music"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = buildNumber
+        versionName = "0.2.$buildNumber"
     }
 
     // AOSP public testkey, generated into keystore/ by scripts/ensure_testkey.sh and committed.

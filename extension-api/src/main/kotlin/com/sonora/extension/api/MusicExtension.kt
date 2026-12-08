@@ -87,4 +87,10 @@ interface MusicExtension {
 
     /** Called once after the host loaded the extension. */
     fun attach(env: ExtensionEnvironment)
+
+    /**
+     * Home feed for the host's Home tab. Called on a background thread, so it may block.
+     * Throw an exception with a readable message when loading fails.
+     */
+    fun getHome(): List<FeedSection> = emptyList()
 }

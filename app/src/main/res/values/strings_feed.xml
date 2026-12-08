@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_for_you">For you</string>
+    <string name="home_error_title">Couldn’t load your music</string>
+    <string name="home_error_body">%1$s</string>
+    <string name="home_error_empty">The source returned an empty feed. Try again, or sign in under Extensions for personal picks.</string>
+    <string name="home_error_outdated">This extension is older than the app. Update it from Settings → Updates.</string>
+    <string name="home_retry">Try again</string>
+
+    <string name="update_title">Updates</string>
+    <string name="update_current">Installed version: %1$s</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_uptodate">Sonora is up to date (%1$s)</string>
+    <string name="update_available">Update available: build %1$d</string>
+    <string name="update_install">Update now</string>
+    <string name="update_downloading">Downloading %1$s…</string>
+    <string name="update_installing">Installing %1$d of %2$d. Follow the Android prompt.</string>
+    <string name="update_failed_network">Couldn’t reach the update server: %1$s</string>
+    <string name="update_failed_permission">Allow Sonora to install apps in the screen that just opened, then tap Update now.</string>
+    <string name="update_failed_install">Installation did not finish: %1$s</string>
+</resources>

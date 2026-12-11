@@ -2,8 +2,13 @@ package com.sonora.music.ui.update
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sonora.music.data.update.UpdateRepository
+import com.sonora.music.data.ExtensionRepository
+import com.sonora.music.data.InstallEvents
+import com.sonora.music.data.InstallResult
+import com.sonora.music.data.UpdateInfo
+import com.sonora.music.data.UpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,67 +16,120 @@ import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
+enum class FailKind { NETWORK, PERMISSION, INSTALL }
+
+sealed interface UpdateUiState {
+    data object Idle : UpdateUiState
+    data object Checking : UpdateUiState
+    data object UpToDate : UpdateUiState
+    data class Available(val info: UpdateInfo) : UpdateUiState
+    data class Downloading(val fileName: String, val progress: Float) : UpdateUiState
+    data class Installing(val step: Int, val total: Int) : UpdateUiState
+    data class Failed(val kind: FailKind, val detail: String?) : UpdateUiState
+}
+
+/** The Home banner shows only states that need attention. */
+fun UpdateUiState.needsAttention(): Boolean = this is UpdateUiState.Available ||
+    this is UpdateUiState.Downloading ||
+    this is UpdateUiState.Installing ||
+    this is UpdateUiState.Failed
+
+/** Activity-scoped: Home banner and Settings card share one state. */
 @HiltViewModel
 class UpdateViewModel @Inject constructor(
     private val repository: UpdateRepository,
+    private val extensions: ExtensionRepository,
 ) : ViewModel() {
 
-    sealed interface State {
-        data object Idle : State
-        data object Checking : State
-        data object UpToDate : State
-        data class Available(val release: UpdateRepository.Release) : State
-        data class Downloading(val release: UpdateRepository.Release, val progress: Float) : State
+    private val _state = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
+    val state: StateFlow<UpdateUiState> = _state.asStateFlow()
 
-        /** Downloaded, but Android wants the user to allow installs from Sonora first. */
-        data class NeedsPermission(val release: UpdateRepository.Release, val file: File) : State
-        data class Failed(val message: String) : State
+    val currentVersion: String get() = repository.currentVersionLabel
+
+    private var lastInfo: UpdateInfo? = null
+    private var pending: List<File> = emptyList()
+    private var step = 0
+
+    init {
+        checkForUpdate(silent = true)
+        viewModelScope.launch { InstallEvents.results.collect(::onInstallResult) }
     }
 
-    val currentVersion: String = repository.currentVersionName
-
-    private val _state = MutableStateFlow<State>(State.Idle)
-    val state: StateFlow<State> = _state.asStateFlow()
-
-    fun check() {
+    /** [silent]: automatic check at startup, so errors and "up to date" show nothing. */
+    fun checkForUpdate(silent: Boolean = false) {
         val current = _state.value
-        if (current is State.Checking || current is State.Downloading) return
+        if (current is UpdateUiState.Checking || current is UpdateUiState.Downloading || current is UpdateUiState.Installing) return
+        if (!silent) _state.value = UpdateUiState.Checking
         viewModelScope.launch {
-            _state.value = State.Checking
-            _state.value = runCatching { repository.fetchLatest() }.fold(
-                onSuccess = { release ->
-                    if (release != null && release.number > repository.currentVersionCode) {
-                        State.Available(release)
+            runCatching { repository.check() }.fold(
+                onSuccess = { info ->
+                    if (info.assets.isEmpty()) {
+                        lastInfo = null
+                        _state.value = if (silent) UpdateUiState.Idle else UpdateUiState.UpToDate
                     } else {
-                        State.UpToDate
+                        lastInfo = info
+                        _state.value = UpdateUiState.Available(info)
                     }
                 },
-                onFailure = { State.Failed(it.message ?: it.javaClass.simpleName) },
+                onFailure = { error ->
+                    _state.value = if (silent) UpdateUiState.Idle else UpdateUiState.Failed(FailKind.NETWORK, error.message)
+                },
             )
         }
     }
 
-    fun downloadAndInstall() {
-        val release = when (val current = _state.value) {
-            is State.Available -> current.release
-            is State.NeedsPermission -> {
-                // Permission screen was shown; try the install again with the file we already have.
-                if (repository.install(current.file)) _state.value = State.Idle
-                return
-            }
-            else -> return
+    fun startUpdate() {
+        val info = lastInfo ?: return
+        val current = _state.value
+        if (current is UpdateUiState.Downloading || current is UpdateUiState.Installing) return
+        if (!repository.canInstall()) {
+            repository.openInstallPermissionSettings()
+            _state.value = UpdateUiState.Failed(FailKind.PERMISSION, null)
+            return
         }
         viewModelScope.launch {
-            _state.value = State.Downloading(release, 0f)
-            runCatching {
-                repository.download(release) { progress ->
-                    _state.value = State.Downloading(release, progress)
+            try {
+                val files = mutableListOf<File>()
+                for (asset in info.assets) {
+                    _state.value = UpdateUiState.Downloading(asset.name, 0f)
+                    files += repository.download(asset) { progress ->
+                        _state.value = UpdateUiState.Downloading(asset.name, progress)
+                    }
                 }
-            }.onSuccess { file ->
-                _state.value = if (repository.install(file)) State.Idle else State.NeedsPermission(release, file)
-            }.onFailure {
-                _state.value = State.Failed(it.message ?: it.javaClass.simpleName)
+                pending = files
+                step = 0
+                installNext()
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (error: Throwable) {
+                _state.value = UpdateUiState.Failed(FailKind.NETWORK, error.message)
             }
+        }
+    }
+
+    private fun installNext() {
+        if (step >= pending.size) {
+            // Only reached when the app itself was not part of the update.
+            lastInfo = null
+            _state.value = UpdateUiState.UpToDate
+            viewModelScope.launch { extensions.refresh() }
+            return
+        }
+        _state.value = UpdateUiState.Installing(step + 1, pending.size)
+        try {
+            repository.commitInstall(pending[step])
+        } catch (error: Throwable) {
+            _state.value = UpdateUiState.Failed(FailKind.INSTALL, error.message)
+        }
+    }
+
+    private fun onInstallResult(result: InstallResult) {
+        if (_state.value !is UpdateUiState.Installing) return
+        if (result.success) {
+            step++
+            installNext()
+        } else {
+            _state.value = UpdateUiState.Failed(FailKind.INSTALL, result.message)
         }
     }
 }

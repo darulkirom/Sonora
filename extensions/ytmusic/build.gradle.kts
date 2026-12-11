@@ -2,7 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-val appVersionCode = providers.gradleProperty("appVersionCode").orNull?.toIntOrNull() ?: 1
+// CI passes -PbuildNumber=<run number>; the app compares it with the GitHub release tag.
+val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.sonora.ext.ytmusic"
@@ -12,8 +13,8 @@ android {
         applicationId = "com.sonora.ext.ytmusic"
         minSdk = 31
         targetSdk = 36
-        versionCode = appVersionCode
-        versionName = "0.1.$appVersionCode"
+        versionCode = buildNumber
+        versionName = "0.2.$buildNumber"
     }
 
     signingConfigs {

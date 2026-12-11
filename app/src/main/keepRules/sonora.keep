@@ -2,13 +2,14 @@
 
 # Extension ABI: extension APKs are separate apps loaded at runtime with this app's class loader
 # as parent. They link against these classes by their original names, so they must not be
-# renamed or removed. Everything an extension sees through the API is listed here.
+# renamed or removed. Everything an extension sees through the API is listed here, including
+# what extensions call but do not bundle themselves (coroutines, OkHttp).
 -keep class com.sonora.extension.api.** { *; }
 -keep interface com.sonora.extension.api.** { *; }
 -keep class okhttp3.** { *; }
 -keep interface okhttp3.** { *; }
 -keep class okio.** { *; }
--keep class kotlinx.coroutines.flow.** { *; }
+-keep class kotlinx.coroutines.** { *; }
 -keep class kotlin.coroutines.** { *; }
 
 # Navigation 3 back stack keys are saved and restored through kotlinx.serialization.

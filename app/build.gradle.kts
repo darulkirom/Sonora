@@ -6,9 +6,8 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// CI passes -PappVersionCode=<run number>; versionName follows it so the in-app updater can
-// compare the installed build with the latest GitHub release tag (v0.1.<run number>).
-val appVersionCode = providers.gradleProperty("appVersionCode").orNull?.toIntOrNull() ?: 1
+// CI passes -PbuildNumber=<run number>; the in-app updater compares it with the GitHub release tag.
+val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.sonora.music"
@@ -18,8 +17,8 @@ android {
         applicationId = "com.sonora.music"
         minSdk = 31
         targetSdk = 36
-        versionCode = appVersionCode
-        versionName = "0.1.$appVersionCode"
+        versionCode = buildNumber
+        versionName = "0.2.$buildNumber"
     }
 
     // AOSP public testkey, generated into keystore/ by scripts/ensure_testkey.sh and committed.
